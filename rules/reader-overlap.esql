@@ -1,0 +1,6 @@
+FROM lab-logs-filebeat-*
+| WHERE log.file.path == "/var/log/auth.log" AND log.offset IS NOT NULL
+| STATS readers = COUNT_DISTINCT(input.type), copies = COUNT(*) BY host.name, log.file.path, log.offset, message
+| WHERE readers > 1
+| STATS overlapping_lines = COUNT(*), documents = SUM(copies) BY host.name, log.file.path
+| LIMIT 100

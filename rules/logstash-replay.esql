@@ -1,0 +1,8 @@
+FROM lab-logs-filebeat-*
+| WHERE log.file.path == "/var/log/syslog" AND message : "logstash"
+| EVAL prefix = SUBSTRING(message, 1, 48)
+| WHERE prefix LIKE "*logstash*"
+| STATS lines = COUNT(*) BY host.name, window_start = BUCKET(@timestamp, 5 minutes)
+| WHERE lines >= 1000
+| SORT window_start DESC
+| LIMIT 20

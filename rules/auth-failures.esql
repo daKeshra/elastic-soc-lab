@@ -1,0 +1,6 @@
+FROM lab-logs-filebeat-*
+| WHERE log.file.path == "/var/log/auth.log" AND input.type == "log"
+| WHERE MATCH_PHRASE(message, "authentication failure") OR MATCH_PHRASE(message, "Failed password") OR MATCH_PHRASE(message, "Failed publickey")
+| STATS messages = COUNT(*) BY host.name, window_start = BUCKET(@timestamp, 5 minutes)
+| WHERE messages >= 3
+| LIMIT 100
